@@ -1,4 +1,5 @@
 from itertools import chain, product
+from collections import deque
 
 def do_button(x, button):
     if button.startswith('[/'):
@@ -31,22 +32,23 @@ with open("input.txt", "r") as file:
     data = file.read().strip()
     
 
-# data = '[*9] [bksp] [1->9] [9] [0->6] [*8] [2] [/3] [oct]'
+
 
 buttons = data.split()
 
-combos = list(chain.from_iterable(product(buttons, repeat=r) for r in range(1, len(buttons)+1)))
+def solve(buttons, limit=9999):
+    seen = {0}
+    q = deque([0])
+    while q:
+        x = q.popleft()
+        for button in buttons:
+            y = do_button(x, button)
+            if y <= limit and y not in seen:  # >4 digits: button does nothing
+                seen.add(y)
+                q.append(y)
+    return sum(seen)
 
-print(f"Total combinations: {len(combos)}")
 
-result_list = []
-for combo in combos:
-    display = 0
-    for button in combo:
-        update = do_button(display, button)
-        display = update if update <= 9999 else display 
-        
-    result_list.append(display)
-
-result = sum(set(result_list))
-print(f"Result: {result}")
+example = '[9] [*9] [/2] [1->9] [oct] [bksp]'.split()
+print(f"Example: {solve(example)}")
+print(f"Result: {solve(buttons)}")
